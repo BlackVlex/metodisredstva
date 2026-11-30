@@ -1,17 +1,32 @@
 from django.shortcuts import render, redirect, get_object_or_404
+from django.db.models import Q
+from django.core.paginator import Paginator
 from .models import Post, Comment
 from .forms import PostForm, CommentForm
-
 def home(request):
     context = {}
     return render(request, "blog/home.html", context)
 
 def post_list(request):
-    posts = Post.objects.filter(is_published=True).order_by("-created_at")
+    query = request.GET.get("q", "").strip()
+    posts_qs = Post.objects.filter(is_published=True).order_by("-created_at")
+    
+    if query:
+        posts_qs = posts_qs.filter(
+            Q(title__icontains=query) | Q(body__icontains=query)
+        )
+
+    paginator = Paginator(posts_qs, 5)
+    page_number = request.GET.get("page")
+    page_obj = paginator.get_page(page_number)
+    
     context = {
-        "posts": posts
+        "posts": page_obj,      
+        "page_obj": page_obj,   
+        "query": query,        
     }
     return render(request, "blog/post_list.html", context)
+
 
 def about(request):
     context = {}
