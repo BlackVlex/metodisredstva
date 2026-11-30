@@ -5,10 +5,13 @@
 {% block content %}
 <h2>{{ post.title }}</h2>
 <p>
-    <small>Создано: {{ post.created_at|date:"d.m.Y H:i" }}</small>
-    {% if post.updated_at and post.updated_at != post.created_at %}
-        <br><small>Обновлено: {{ post.updated_at|date:"d.m.Y H:i" }}</small>
-    {% endif %}
+    <small>
+        Автор: {{ post.author.username|default:"(аноним)" }}<br>
+        Создано: {{ post.created_at|date:"d.m.Y H:i" }}
+        {% if post.updated_at and post.updated_at != post.created_at %}
+            <br>Обновлено: {{ post.updated_at|date:"d.m.Y H:i" }}
+        {% endif %}
+    </small>
 </p>
 
 <p>{{ post.body }}</p>
@@ -20,7 +23,13 @@
     <ul>
     {% for comment in comments %}
         <li>
-            <strong>{{ comment.author }}</strong>,
+            <strong>
+                {% if comment.author %}
+                    {{ comment.author.username }}
+                {% else %}
+                    Гость
+                {% endif %}
+            </strong>,
             <small>{{ comment.created_at|date:"d.m.Y H:i" }}</small><br>
             {{ comment.text }}
         </li>

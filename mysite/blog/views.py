@@ -1,8 +1,12 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.db.models import Q
 from django.core.paginator import Paginator
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth import login
 from .models import Post, Comment
 from .forms import PostForm, CommentForm
+
 def home(request):
     context = {}
     return render(request, "blog/home.html", context)
@@ -32,11 +36,14 @@ def about(request):
     context = {}
     return render(request, "blog/about.html", context)
 
+@login_required
 def post_create(request):
     if request.method == "POST":
         form = PostForm(request.POST)
         if form.is_valid():
-            post = form.save()
+            post = form.save(commit=False) 
+            post.author = request.user      
+            post.save()                  
             return redirect("post_detail", pk=post.pk)
     else:
         form = PostForm()
@@ -44,6 +51,7 @@ def post_create(request):
     context = {"form": form}
     return render(request, "blog/post_form.html", context)
 
+@login_required
 def post_edit(request, pk):
     post = get_object_or_404(Post, pk=pk)
     
@@ -73,11 +81,15 @@ def post_detail(request, pk):
     comments = post.comments.all().order_by("-created_at")
     
     if request.method == "POST":
+        if not request.user.is_authenticated:
+            return redirect("login")  # Если не вошел — отправляем на вход
+        
         form = CommentForm(request.POST)
         if form.is_valid():
-            comment = form.save(commit=False) 
-            comment.post = post 
-            comment.save() 
+            comment = form.save(commit=False)
+            comment.post = post
+            comment.author = request.user  # <-- Привязываем текущего пользователя
+            comment.save()
             return redirect("post_detail", pk=post.pk)
     else:
         form = CommentForm()
@@ -88,3 +100,16 @@ def post_detail(request, pk):
         "form": form,
     }
     return render(request, "blog/post_detail.html", context)
+
+def signup(request):
+    if request.method == "POST":
+        form = UserCreationForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            login(request, user) # Автоматический вход после регистрации
+            return redirect("post_list")
+    else:
+        form = UserCreationForm()
+    
+    context = {"form": form}
+    return render(request, "registration/signup.html", context)

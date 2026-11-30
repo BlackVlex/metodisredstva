@@ -1,9 +1,17 @@
 from django.db import models
+from django.contrib.auth.models import User
 
 class Post(models.Model):
+    author = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="posts",
+        verbose_name="Автор",
+        null=True,
+        blank=True,
+    )
     title = models.CharField("Заголовок", max_length=200)
     body = models.TextField("Текст")
-    author = models.CharField("Автор", max_length=100, default="Суркин Илья")
     created_at = models.DateTimeField("Создано", auto_now_add=True)
     updated_at = models.DateTimeField("Обновлено", auto_now=True)
     is_published = models.BooleanField("Опубликовано", default=True)
@@ -18,7 +26,14 @@ class Comment(models.Model):
         related_name="comments",
         verbose_name="Пост",
     )
-    author = models.CharField("Автор", max_length=100)
+    author = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="comments",
+        verbose_name="Автор",
+        null=True,
+        blank=True,
+    )
     text = models.TextField("Текст комментария")
     created_at = models.DateTimeField("Создано", auto_now_add=True)
     
