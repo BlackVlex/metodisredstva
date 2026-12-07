@@ -1,17 +1,16 @@
 from django.contrib import admin
 from django.urls import path, include
-from blog.views import home, post_list, about, post_detail, post_create, post_edit, post_delete, signup
+from blog import views as blog_views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', home, name='home'),
-    path('blog/', post_list, name='post_list'),
-    path('about/', about, name='about'),
-    path('blog/create/', post_create, name='post_create'),
-    path('blog/<int:pk>/', post_detail, name='post_detail'),
-    path('blog/<int:pk>/edit/', post_edit, name='post_edit'), 
-    path('blog/<int:pk>/delete/', post_delete, name='post_delete'),
+    path('', blog_views.home, name='home'),
+    path('blog/', blog_views.post_list, name='post_list'),
+    path('about/', blog_views.about, name='about'),
+    path('blog/create/', blog_views.post_create, name='post_create'),
+    path('blog/<int:pk>/', blog_views.post_detail, name='post_detail'),
+    path('blog/<int:pk>/edit/', blog_views.post_edit, name='post_edit'),
+    path('blog/<int:pk>/delete/', blog_views.post_delete, name='post_delete'),
     path('accounts/', include('django.contrib.auth.urls')),
-    path('accounts/signup', signup, name='signup'),
-
+    path('accounts/', include('accounts.urls')),
 ]
