@@ -1,55 +1,88 @@
 {% extends "blog/base.html" %}
 
-{% block title %}Блог по Django{% endblock %}
+{% block title %}Посты{% endblock %}
 
 {% block content %}
-<h2>Блог</h2>
+<h2 class="mb-4">Все посты</h2>
 
-<form method="get" style="margin-bottom: 20px;">
-    <input type="text" name="q" placeholder="Поиск по постам" value="{{ request.GET.q }}">
-    <button type="submit">Искать</button>
-    {% if query %}
-        <a href="{% url 'post_list' %}">Сбросить поиск</a>
-    {% endif %}
+<!-- Форма поиска -->
+<form method="get" class="mb-4">
+    <div class="input-group">
+        <input type="text" name="q" class="form-control" placeholder="Поиск по постам" value="{{ request.GET.q }}">
+        <button type="submit" class="btn btn-primary">Искать</button>
+        {% if query %}
+        <a href="{% url 'post_list' %}" class="btn btn-outline-secondary">Сбросить</a>
+        {% endif %}
+    </div>
 </form>
 
-<p><a href="{% url 'post_create' %}">Создать новый пост</a></p>
-
-{% if posts %}
-    <ul>
-    {% for post in posts %}
-        <li>
-            <h3>
-                <a href="{% url 'post_detail' pk=post.pk %}">{{ post.title }}</a>
-            </h3>
-            <small>Создано: {{ post.created_at|date:"d.m.Y H:i" }}</small><br>
-            <small>Комментариев: {{ post.comments.count }}</small>
-            <p>
-                {{ post.body|truncatechars:150 }}
-                <a href="{% url 'post_detail' pk=post.pk %}">Подробнее...</a>
-            </p>
-        </li>
+{% if page_obj.object_list %}
+<div class="row row-cols-1 row-cols-md-2 g-4">
+    {% for post in page_obj.object_list %}
+    <div class="col">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <a href="{% url 'post_detail' pk=post.pk %}" class="text-decoration-none">
+                        {{ post.title }}
+                    </a>
+                </h5>
+                <h6 class="card-subtitle mb-2 text-muted">
+                    {{ post.created_at|date:"d.m.Y H:i" }}
+                    {% if post.author %}
+                    • автор: {{ post.author.username }}
+                    {% endif %}
+                </h6>
+                <p class="card-text">{{ post.body|truncatechars:200 }}</p>
+            </div>
+            <div class="card-footer text-end">
+                <a href="{% url 'post_detail' pk=post.pk %}" class="btn btn-sm btn-primary">Читать далее</a>
+            </div>
+        </div>
+    </div>
     {% endfor %}
+</div>
+
+<!-- Пагинация Bootstrap -->
+{% if page_obj.has_other_pages %}
+<nav aria-label="Навигация по страницам" class="mt-4">
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}">&laquo;</a>
+        </li>
+        {% else %}
+        <li class="page-item disabled">
+            <span class="page-link">&laquo;</span>
+        </li>
+        {% endif %}
+
+        {% for p in page_obj.paginator.page_range %}
+            {% if p == page_obj.number %}
+            <li class="page-item active">
+                <span class="page-link">{{ p }}</span>
+            </li>
+            {% else %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ p }}{% if query %}&q={{ query }}{% endif %}">{{ p }}</a>
+            </li>
+            {% endif %}
+        {% endfor %}
+
+        {% if page_obj.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}">&raquo;</a>
+        </li>
+        {% else %}
+        <li class="page-item disabled">
+            <span class="page-link">&raquo;</span>
+        </li>
+        {% endif %}
     </ul>
-{% else %}
-    <p>Постов не найдено.</p>
+</nav>
 {% endif %}
 
-{% if page_obj.has_other_pages %}
-<nav aria-label="Навигация по страницам" style="margin-top: 20px; text-align: center;">
-    <span>
-        {% if page_obj.has_previous %}
-            <a href="?page=1{% if query %}&q={{ query }}{% endif %}">&laquo; первая</a>
-            <a href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}">предыдущая</a>
-        {% endif %}
-        
-        <span style="margin: 0 10px;">Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
-        
-        {% if page_obj.has_next %}
-            <a href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}">следующая</a>
-            <a href="?page={{ page_obj.paginator.num_pages }}{% if query %}&q={{ query }}{% endif %}">последняя &raquo;</a>
-        {% endif %}
-    </span>
-</nav>
+{% else %}
+<p class="text-muted">Постов пока нет.</p>
 {% endif %}
 {% endblock %}

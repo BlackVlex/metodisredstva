@@ -1,22 +1,45 @@
 {% extends "blog/base.html" %}
 
-{% block title %}Профиль{% endblock %}
+{% block title %}Профиль {{ profile_user.username }}{% endblock %}
 
 {% block content %}
-<h2>Профиль пользователя {{ profile_user.username }}</h2>
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body text-center">
+                <img src="{{ profile.avatar_url }}" alt="Аватар" class="rounded-circle mb-3" style="width: 120px; height: 120px; object-fit: cover;">
+                <h2 class="card-title mb-1">{{ profile_user.username }}</h2>
+                <p class="text-muted mb-0">
+                    {{ profile_user.first_name }} {{ profile_user.last_name }}
+                </p>
+            </div>
+        </div>
 
-<img src="{{ profile.avatar_url }}" alt="Аватар" 
-     style="max-width:150px; max-height:150px; border-radius: 50%;">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-primary text-white">
+                Контактная информация
+            </div>
+            <div class="card-body">
+                <p><strong>Email:</strong> {{ profile_user.email }}</p>
+            </div>
+        </div>
 
-<p><strong>Имя:</strong> {{ profile_user.first_name }} {{ profile_user.last_name }}</p>
-<p><strong>Email:</strong> {{ profile_user.email }}</p>
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-primary text-white">
+                Дополнительная информация
+            </div>
+            <div class="card-body">
+                <p><strong>О себе:</strong> {{ profile.bio|default:"—" }}</p>
+                <p><strong>Город:</strong> {{ profile.location|default:"—" }}</p>
+                <p><strong>Дата рождения:</strong> {{ profile.birth_date|date:"d.m.Y"|default:"—" }}</p>
+            </div>
+        </div>
 
-<h3>Дополнительная информация</h3>
-<p><strong>О себе:</strong> {{ profile.bio|default:"—" }}</p>
-<p><strong>Город:</strong> {{ profile.location|default:"—" }}</p>
-<p><strong>Дата рождения:</strong> {{ profile.birth_date|date:"d.m.Y"|default:"—" }}</p>
-
-{% if request.user == profile_user %}
-<p><a href="{% url 'profile_edit' %}">Редактировать профиль</a></p>
-{% endif %}
+        {% if request.user == profile_user %}
+        <div class="text-center mb-4">
+            <a href="{% url 'profile_edit' %}" class="btn btn-primary">Редактировать профиль</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
 {% endblock %}

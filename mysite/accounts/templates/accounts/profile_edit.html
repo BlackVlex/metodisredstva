@@ -3,17 +3,31 @@
 {% block title %}Редактирование профиля{% endblock %}
 
 {% block content %}
-<h2>Редактирование профиля</h2>
-<form method="post" enctype="multipart/form-data">
-    {% csrf_token %}
-    <fieldset>
-        <legend>Данные пользователя</legend>
-        {{ u_form.as_p }}
-    </fieldset>
-    <fieldset>
-        <legend>Профиль</legend>
-        {{ p_form.as_p }}
-    </fieldset>
-    <button type="submit">Сохранить</button>
-</form>
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <h2 class="mb-4 text-center">Редактирование профиля</h2>
+        
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-secondary text-white">Данные пользователя</div>
+                <div class="card-body">
+                    {{ u_form.as_p }}
+                </div>
+            </div>
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-secondary text-white">Профиль</div>
+                <div class="card-body">
+                    {{ p_form.as_p }}
+                </div>
+            </div>
+
+            <div class="d-grid gap-2">
+                <button type="submit" class="btn btn-success btn-lg">Сохранить изменения</button>
+            </div>
+        </form>
+    </div>
+</div>
 {% endblock %}
