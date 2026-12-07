@@ -63,6 +63,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                "django.template.context_processors.media",
             ],
         },
     },
@@ -140,3 +141,6 @@ MAILERS = {
     },
 }
 DEFAULT_FROM_EMAIL = "admin@example.com"
+
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"

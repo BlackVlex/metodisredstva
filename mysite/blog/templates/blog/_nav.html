@@ -6,6 +6,7 @@
 
     {% if request.user.is_authenticated %}
         | Привет, <b>{{ request.user.username }}</b> |
+        <a href="{% url 'profile' %}">Мой профиль</a> |
         <form method="post" action="{% url 'logout' %}" style="display:inline;">
             {% csrf_token %}
             <button type="submit" style="background:none; border:none; color:#0066cc; cursor:pointer; text-decoration:underline;">Выйти</button>
