@@ -20,8 +20,8 @@
 <!-- Кнопки управления (только для автора) -->
 {% if user == post.author %}
 <div class="mb-4">
-    <a href="{% url 'post_edit' pk=post.pk %}" class="btn btn-secondary btn-sm">Редактировать</a>
-    <a href="{% url 'post_delete' pk=post.pk %}" class="btn btn-outline-danger btn-sm">Удалить</a>
+    <a href="{{ post.get_edit_url }}" class="btn btn-secondary btn-sm">Редактировать</a>
+    <a href="{{ post.get_delete_url }}" class="btn btn-outline-danger btn-sm">Удалить</a>
 </div>
 {% endif %}
 
@@ -72,6 +72,6 @@
 {% endif %}
 
 <p class="mt-4">
-    <a href="{% url 'post_list' %}" class="text-decoration-none">← К списку постов</a>
+    <a href="{% url 'blog:post_list' %}" class="text-decoration-none">← К списку постов</a>
 </p>
 {% endblock %}

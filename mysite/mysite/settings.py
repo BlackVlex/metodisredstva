@@ -132,8 +132,13 @@ MAILERS = {
     },
 }
 
-LOGIN_REDIRECT_URL = "post_list"
-LOGOUT_REDIRECT_URL = "post_list"
+LOGIN_REDIRECT_URL = "blog:post_list"
+LOGOUT_REDIRECT_URL = "blog:post_list"
+
+CSRF_TRUSTED_ORIGINS = [
+    "https://localhost:8000",
+    "https://127.0.0.1:8000",
+]
 
 MAILERS = {
     "default": {

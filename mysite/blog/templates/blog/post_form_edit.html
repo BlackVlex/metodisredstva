@@ -12,7 +12,7 @@
 </form>
 
 <p>
-    <a href="{% url 'post_detail' pk=post.pk %}">← Вернуться к посту</a> | 
-    <a href="{% url 'post_list' %}">К списку постов</a>
+    <a href="{{ post.get_absolute_url }}">← Вернуться к посту</a> | 
+    <a href="{% url 'blog:post_list' %}">К списку постов</a>
 </p>
 {% endblock %}

@@ -1,7 +1,7 @@
 <nav>
-    <a href="{% url 'home' %}">Главная</a>
-    <a href="{% url 'post_list' %}">Блог</a>
-    <a href="{% url 'about' %}">О проекте</a>
+    <a href="{% url 'blog:home' %}">Главная</a>
+    <a href="{% url 'blog:post_list' %}">Блог</a>
+    <a href="{% url 'blog:about' %}">О проекте</a>
     <a href="#">Контакты</a>
 
     {% if request.user.is_authenticated %}

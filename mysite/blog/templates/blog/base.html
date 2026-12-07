@@ -5,6 +5,7 @@
     <meta charset="utf-8">
     <title>{% block title %}Мой блог{% endblock %}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="canonical" href="{{ request.build_absolute_uri }}">
     
     <!-- Bootstrap CSS через CDN -->
     <link
@@ -33,7 +34,7 @@
     {% block header %}
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
     <div class="container-fluid">
-        <a class="navbar-brand" href="{% url 'home' %}">Мой блог</a>
+        <a class="navbar-brand" href="{% url 'blog:home' %}">Мой блог</a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
                 data-bs-target="#navbarMain"
                 aria-controls="navbarMain" aria-expanded="false"
@@ -43,14 +44,14 @@
         <div class="collapse navbar-collapse" id="navbarMain">
             <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                 <li class="nav-item">
-                    <a class="nav-link" href="{% url 'post_list' %}">Посты</a>
+                    <a class="nav-link" href="{% url 'blog:post_list' %}">Посты</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="{% url 'about' %}">О сайте</a>
+                    <a class="nav-link" href="{% url 'blog:about' %}">О сайте</a>
                 </li>
                 {% if request.user.is_authenticated %}
                 <li class="nav-item">
-                    <a class="nav-link" href="{% url 'post_create' %}">Новый пост</a>
+                    <a class="nav-link" href="{% url 'blog:post_create' %}">Новый пост</a>
                 </li>
                 {% endif %}
             </ul>
@@ -108,7 +109,7 @@
         </small>
         <br>
         <small>
-            <a href="{% url 'about' %}">О сайте</a>
+            <a href="{% url 'blog:about' %}">О сайте</a>
             {% if request.user.is_authenticated %}
                 &bull; <a href="{% url 'profile' %}">Мой профиль</a>
             {% endif %}

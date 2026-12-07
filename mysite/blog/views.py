@@ -43,7 +43,7 @@ def post_create(request):
             post = form.save(commit=False) 
             post.author = request.user      
             post.save()                  
-            return redirect("post_detail", pk=post.pk)
+            return redirect(post.get_absolute_url())
     else:
         form = PostForm()
     
@@ -51,32 +51,51 @@ def post_create(request):
     return render(request, "blog/post_form.html", context)
 
 @login_required
-def post_edit(request, pk):
-    post = get_object_or_404(Post, pk=pk)
+def post_edit(request, year, month, day, slug):
+    post = get_object_or_404(
+        Post,
+        slug=slug,
+        created_at__year=year,
+        created_at__month=month,
+        created_at__day=day,
+    )
     
     if request.method == "POST":
         form = PostForm(request.POST, instance=post)
         if form.is_valid():
             post = form.save()
-            return redirect("post_detail", pk=post.pk)
+            return redirect(post.get_absolute_url())
     else:
         form = PostForm(instance=post)
     
     context = {"form": form, "post": post}
     return render(request, "blog/post_form_edit.html", context)
 
-def post_delete(request, pk):
-    post = get_object_or_404(Post, pk=pk)
+def post_delete(request, year, month, day, slug):
+    post = get_object_or_404(
+        Post,
+        slug=slug,
+        created_at__year=year,
+        created_at__month=month,
+        created_at__day=day,
+    )
     
     if request.method == "POST":
         post.delete()
-        return redirect("post_list")
+        return redirect("blog:post_list")
     
     context = {"post": post}
     return render(request, "blog/post_confirm_delete.html", context)
 
-def post_detail(request, pk):
-    post = get_object_or_404(Post, pk=pk, is_published=True)
+def post_detail(request, year, month, day, slug):
+    post = get_object_or_404(
+        Post,
+        is_published=True,
+        slug=slug,
+        created_at__year=year,
+        created_at__month=month,
+        created_at__day=day,
+    )
     comments = post.comments.all().order_by("-created_at")
     
     if request.method == "POST":
@@ -89,7 +108,7 @@ def post_detail(request, pk):
             comment.post = post
             comment.author = request.user  # <-- Привязываем текущего пользователя
             comment.save()
-            return redirect("post_detail", pk=post.pk)
+            return redirect(post.get_absolute_url())
     else:
         form = CommentForm()
     
